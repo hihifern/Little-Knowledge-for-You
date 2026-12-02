@@ -1,13 +1,13 @@
 //
-//  profileVC.swift
+//  CustomTabBarController.swift
 //  LKFU_App
 //
-//  Created by สรวีย์ ยิ่งสง่างาม on 30/11/2569 BE.
+//  Created by Chayaporn Jumbairak on 2/12/26.
 //
 
 import UIKit
 
-class profileVC: UIViewController {
+class CustomTabBarController: UITabBarController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
