@@ -9,46 +9,31 @@ final class CategoryFactsViewController: UIViewController {
     var categoryName = ""
 
     private struct Fact {
+        let rowID: String
+        let categoryTable: String
         let title: String
         let detail: String
+        var isEndCard = false
     }
-
-    private let sampleFacts: [Int: [Fact]] = [
-        1: [
-            Fact(title: "รู้หรือไม่?", detail: "หมึกมีหัวใจ 3 ดวง และเลือดของมันมีสีน้ำเงิน"),
-            Fact(title: "เกร็ดทั่วไป", detail: "น้ำผึ้งที่เก็บไว้อย่างเหมาะสมสามารถเก็บได้นานมาก")
-        ],
-        2: [
-            Fact(title: "ภูมิศาสตร์", detail: "ประเทศแคนาดามีทะเลสาบมากกว่าประเทศอื่น ๆ รวมกัน"),
-            Fact(title: "ภูมิศาสตร์", detail: "ทะเลเดดซีอยู่ต่ำกว่าระดับน้ำทะเลมากกว่า 400 เมตร")
-        ],
-        3: [
-            Fact(title: "ประวัติศาสตร์", detail: "มหาวิทยาลัยออกซ์ฟอร์ดมีการเรียนการสอนก่อนจักรวรรดิแอซเท็กถือกำเนิด"),
-            Fact(title: "ประวัติศาสตร์", detail: "คลีโอพัตรามีชีวิตใกล้ยุคการลงจอดบนดวงจันทร์มากกว่าการสร้างมหาพีระมิด")
-        ],
-        4: [
-            Fact(title: "ภาษา", detail: "บางภาษามีคำเรียกสีฟ้าและสีน้ำเงินแยกจากกันอย่างชัดเจน"),
-            Fact(title: "ภาษา", detail: "ภาษาอังกฤษมีคำที่รับมาจากภาษาต่าง ๆ ทั่วโลกจำนวนมาก")
-        ],
-        5: [
-            Fact(title: "วิทยาศาสตร์", detail: "แสงจากดวงอาทิตย์ใช้เวลาประมาณ 8 นาทีเดินทางมาถึงโลก"),
-            Fact(title: "วิทยาศาสตร์", detail: "น้ำแข็งมีความหนาแน่นน้อยกว่าน้ำ จึงลอยอยู่บนผิวน้ำ")
-        ],
-        6: [
-            Fact(title: "เรื่องแปลก", detail: "วอมแบตเป็นสัตว์ที่ขับถ่ายเป็นก้อนทรงลูกบาศก์"),
-            Fact(title: "เรื่องแปลก", detail: "ผีเสื้อรับรสด้วยอวัยวะรับรสที่อยู่บริเวณเท้า")
-        ]
-    ]
 
     private var facts: [Fact] = []
     private var currentFactIndex = 0
     private var isFavorite = false
-    private var panStartCenter: CGPoint = .zero
+    private var isTransitioning = false
     private var deckCards: [UIView] = []
     private var deckWidthConstraint: NSLayoutConstraint!
     private var deckHeightConstraint: NSLayoutConstraint!
 
     private let deckView = UIView()
+    private let hintLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "ปัดซ้ายหรือขวาเพื่อดูข้อถัดไป"
+        label.font = UIFont(name: "Poppins-Regular", size: 13) ?? .systemFont(ofSize: 13)
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        return label
+    }()
 
     private lazy var nextButton: UIButton = {
         var configuration = UIButton.Configuration.filled()
@@ -78,17 +63,24 @@ final class CategoryFactsViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
 
-        cardImageView.isHidden = true
-        factTitleLabel.isHidden = true
-        factDetailLabel.isHidden = true
+        cardImageView?.isHidden = true
+        factTitleLabel?.isHidden = true
+        factDetailLabel?.isHidden = true
 
-        facts = sampleFacts[categoryID] ?? [
-            Fact(title: "ยังไม่มีข้อมูล", detail: "ตัวอย่างเนื้อหาของหมวดนี้จะแสดงที่นี่")
-        ]
+        // 1. ดึงข้อมูลจริงจาก LKFU.db ตามหมวดหมู่ที่กดมา
+        let dbItems = AppDatabase.shared.fetchFacts(categoryID: categoryID)
+        if dbItems.isEmpty {
+            facts = [Fact(rowID: "", categoryTable: "", title: "ยังไม่มีข้อมูล", detail: "เนื้อหาของหมวดนี้จะแสดงที่นี่")]
+        } else {
+            facts = dbItems.map { item in
+                Fact(rowID: item.rowID, categoryTable: item.categoryTable, title: item.heading, detail: item.subtext)
+            }
+        }
+        facts.append(Fact(rowID: "", categoryTable: "", title: "หมดแล้ว!", detail: "คุณดูครบทุกข้อในหมวดนี้แล้ว", isEndCard: true))
 
         setupDeck()
         setupButtons()
-        showCurrentFavoriteState()
+        syncFavoriteStateFromDB()
     }
 
     override func viewDidLayoutSubviews() {
@@ -106,136 +98,180 @@ final class CategoryFactsViewController: UIViewController {
         deckHeightConstraint = deckView.heightAnchor.constraint(equalToConstant: 453)
         NSLayoutConstraint.activate([
             deckView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            deckView.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -38),
+            deckView.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -75),
             deckWidthConstraint,
             deckHeightConstraint
         ])
 
-        for depth in (0..<3).reversed() {
-            let card = makeCard(for: (currentFactIndex + depth) % facts.count)
-            card.transform = CGAffineTransform(scaleX: 1 - CGFloat(depth) * 0.045, y: 1 - CGFloat(depth) * 0.045)
-            card.center = CGPoint(x: deckView.bounds.midX, y: deckView.bounds.midY + CGFloat(depth) * 12)
-            deckView.addSubview(card)
-            deckCards.insert(card, at: 0)
-        }
-
-        let pan = UIPanGestureRecognizer(target: self, action: #selector(handleCardPan(_:)))
-        deckCards.first?.addGestureRecognizer(pan)
-        deckCards.first?.isUserInteractionEnabled = true
+        rebuildDeck()
     }
 
     private func makeCard(for index: Int) -> UIView {
-        let card = UIView()
-        card.translatesAutoresizingMaskIntoConstraints = false
-        card.backgroundColor = .systemBackground
-        card.layer.cornerRadius = 22
-        card.layer.cornerCurve = .continuous
-        card.layer.borderWidth = 1
-        card.layer.borderColor = UIColor.systemGray5.cgColor
-        card.layer.shadowColor = UIColor.black.cgColor
-        card.layer.shadowOpacity = 0.12
-        card.layer.shadowRadius = 12
-        card.layer.shadowOffset = CGSize(width: 0, height: 6)
-        card.clipsToBounds = false
+            let card = UIView()
+            card.translatesAutoresizingMaskIntoConstraints = false
+            card.backgroundColor = .systemBackground
+            card.layer.cornerRadius = 22
+            card.layer.cornerCurve = .continuous
+            card.layer.borderWidth = 1
+            card.layer.borderColor = UIColor.systemGray5.cgColor
+            card.layer.shadowColor = UIColor.black.cgColor
+            card.layer.shadowOpacity = 0.12
+            card.layer.shadowRadius = 12
+            card.layer.shadowOffset = CGSize(width: 0, height: 6)
+            card.clipsToBounds = false
 
-        let imageView = UIImageView(image: UIImage(named: "card-front-04"))
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.contentMode = .scaleAspectFit
-        imageView.isUserInteractionEnabled = false
-        card.addSubview(imageView)
+            let imageView = UIImageView(image: UIImage(named: "card-front-04"))
+            imageView.translatesAutoresizingMaskIntoConstraints = false
+            imageView.contentMode = .scaleAspectFit
+            imageView.isUserInteractionEnabled = false
+            card.addSubview(imageView)
 
-        let titleLabel = UILabel()
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = facts[index].title
-        titleLabel.font = UIFont(name: "Poppins-Bold", size: 16) ?? .boldSystemFont(ofSize: 16)
-        titleLabel.textAlignment = .center
-        titleLabel.numberOfLines = 2
-        titleLabel.isUserInteractionEnabled = false
-        card.addSubview(titleLabel)
+            let titleLabel = UILabel()
+            titleLabel.translatesAutoresizingMaskIntoConstraints = false
+            titleLabel.text = facts[index].title
+            titleLabel.font = facts[index].isEndCard
+                ? (UIFont(name: "Poppins-Bold", size: 24) ?? .boldSystemFont(ofSize: 24))
+                : (UIFont(name: "Poppins-Bold", size: 13) ?? .boldSystemFont(ofSize: 13))
+            titleLabel.textAlignment = .center
+            titleLabel.numberOfLines = 3
+            titleLabel.adjustsFontSizeToFitWidth = true
+            titleLabel.minimumScaleFactor = 0.8
+            titleLabel.isUserInteractionEnabled = false
 
-        let detailLabel = UILabel()
-        detailLabel.translatesAutoresizingMaskIntoConstraints = false
-        detailLabel.text = facts[index].detail
-        detailLabel.font = UIFont(name: "Poppins-Regular", size: 15) ?? .systemFont(ofSize: 15)
-        detailLabel.textAlignment = .center
-        detailLabel.numberOfLines = 0
-        detailLabel.isUserInteractionEnabled = false
-        card.addSubview(detailLabel)
+            let detailLabel = UILabel()
+            detailLabel.translatesAutoresizingMaskIntoConstraints = false
+            detailLabel.text = facts[index].detail
+            detailLabel.font = facts[index].isEndCard
+                ? (UIFont(name: "Poppins-Bold", size: 15) ?? .boldSystemFont(ofSize: 15))
+                : (UIFont(name: "Poppins-Regular", size: 11.5) ?? .systemFont(ofSize: 11.5))
+            detailLabel.textAlignment = .center
+            detailLabel.numberOfLines = 0
+            detailLabel.adjustsFontSizeToFitWidth = true
+            detailLabel.minimumScaleFactor = 0.75
+            detailLabel.isUserInteractionEnabled = false
 
-        NSLayoutConstraint.activate([
-            imageView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            imageView.topAnchor.constraint(equalTo: card.topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            titleLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 36),
-            titleLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -36),
-            titleLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 0.35 * 453),
-            detailLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 42),
-            detailLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -42),
-            detailLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 0.49 * 453),
-            detailLabel.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -42)
-        ])
+            NSLayoutConstraint.activate([
+                imageView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+                imageView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+                imageView.topAnchor.constraint(equalTo: card.topAnchor),
+                imageView.bottomAnchor.constraint(equalTo: card.bottomAnchor)
+            ])
+            setupOverlayUI(on: imageView, titleLabel: titleLabel, detailLabel: detailLabel)
 
-        return card
-    }
+            return card
+        }
 
+        private func setupOverlayUI(on imageView: UIImageView, titleLabel: UILabel, detailLabel: UILabel) {
+            imageView.addSubview(titleLabel)
+            imageView.addSubview(detailLabel)
+            titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+
+            NSLayoutConstraint.activate([
+                // ขยับตำแหน่งเริ่มด้านบนให้สูงขึ้น และเพิ่มระยะขอบซ้าย-ขวาเป็น 82 เพื่อให้อยู่ในกรอบสีขาวด้านในไพ่พอดี
+                titleLabel.topAnchor.constraint(equalTo: imageView.topAnchor, constant: 105),
+                titleLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 82),
+                titleLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -82),
+                
+                detailLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 10),
+                detailLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 82),
+                detailLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -82),
+                // ล็อกขอบล่างไม่ให้ข้อความยาว ๆ ทะลุกรอบล่างของไพ่
+                detailLabel.bottomAnchor.constraint(lessThanOrEqualTo: imageView.bottomAnchor, constant: -95)
+            ])
+        }
     private func setupButtons() {
-        view.addSubview(favoriteButton)
-        view.addSubview(nextButton)
+        let buttonStack = UIStackView(arrangedSubviews: [favoriteButton, nextButton])
+        buttonStack.axis = .horizontal
+        buttonStack.alignment = .center
+        buttonStack.spacing = 18
+        buttonStack.translatesAutoresizingMaskIntoConstraints = false
+
+        view.addSubview(hintLabel)
+        view.addSubview(buttonStack)
         NSLayoutConstraint.activate([
-            favoriteButton.centerYAnchor.constraint(equalTo: nextButton.centerYAnchor),
-            favoriteButton.trailingAnchor.constraint(equalTo: nextButton.leadingAnchor, constant: -18),
             favoriteButton.widthAnchor.constraint(equalToConstant: 52),
             favoriteButton.heightAnchor.constraint(equalToConstant: 52),
-            nextButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            nextButton.topAnchor.constraint(equalTo: deckView.bottomAnchor, constant: 18),
             nextButton.heightAnchor.constraint(equalToConstant: 52),
             nextButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 120),
-            nextButton.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)
+            buttonStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            buttonStack.topAnchor.constraint(equalTo: hintLabel.bottomAnchor, constant: 12),
+            buttonStack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+            hintLabel.topAnchor.constraint(equalTo: deckView.bottomAnchor, constant: 20),
+            hintLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
     }
 
-    private func refreshDeck() {
-        guard facts.count > 0 else { return }
-        while deckCards.count < 3 {
-            let nextIndex = (currentFactIndex + deckCards.count) % facts.count
-            let card = makeCard(for: nextIndex)
-            card.transform = CGAffineTransform(scaleX: 0.91, y: 0.91)
-            card.center = CGPoint(x: deckView.bounds.midX, y: deckView.bounds.midY + 24)
-            deckView.insertSubview(card, at: 0)
-            deckCards.insert(card, at: 0)
-        }
+    private func rebuildDeck() {
+        deckCards.forEach { $0.removeFromSuperview() }
+        deckCards.removeAll()
 
-        for (depth, card) in deckCards.enumerated() {
-            card.isUserInteractionEnabled = depth == deckCards.count - 1
+        let lastIndex = min(currentFactIndex + 2, facts.count - 1)
+        guard currentFactIndex <= lastIndex else { return }
+
+        for index in (currentFactIndex...lastIndex).reversed() {
+            let card = makeCard(for: index)
+            deckView.addSubview(card)
+            NSLayoutConstraint.activate([
+                card.widthAnchor.constraint(equalTo: deckView.widthAnchor),
+                card.heightAnchor.constraint(equalTo: deckView.heightAnchor),
+                card.centerXAnchor.constraint(equalTo: deckView.centerXAnchor),
+                card.centerYAnchor.constraint(equalTo: deckView.centerYAnchor)
+            ])
+
+            let depth = index - currentFactIndex
             let scale = 1 - CGFloat(depth) * 0.045
-            card.transform = CGAffineTransform(scaleX: scale, y: scale)
-            card.center = CGPoint(x: deckView.bounds.midX, y: deckView.bounds.midY + CGFloat(depth) * 12)
+            card.transform = CGAffineTransform(translationX: 0, y: CGFloat(depth) * 12)
+                .scaledBy(x: scale, y: scale)
+
+            if index == currentFactIndex {
+                card.isUserInteractionEnabled = true
+                card.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(handleCardPan(_:))))
+            }
+            deckCards.append(card)
         }
 
-        if let topCard = deckCards.last {
-            let pan = UIPanGestureRecognizer(target: self, action: #selector(handleCardPan(_:)))
-            topCard.addGestureRecognizer(pan)
-            topCard.isUserInteractionEnabled = true
-        }
+        let reachedEnd = facts[currentFactIndex].isEndCard
+        nextButton.isHidden = reachedEnd
+        favoriteButton.isHidden = reachedEnd
+        nextButton.isEnabled = !reachedEnd
+        favoriteButton.isEnabled = !reachedEnd
     }
 
-    private func advanceCard(direction: CGFloat) {
-        guard let topCard = deckCards.last else { return }
-        currentFactIndex = (currentFactIndex + 1) % facts.count
-        isFavorite = false
-        showCurrentFavoriteState()
+    @discardableResult
+    private func advanceCard(direction: CGFloat) -> Bool {
+        guard
+            !isTransitioning,
+            currentFactIndex < facts.count - 1,
+            let topCard = deckCards.last
+        else { return false }
 
-        let destinationX = direction >= 0 ? view.bounds.maxX + topCard.bounds.width : -topCard.bounds.width
+        isTransitioning = true
+        nextButton.isEnabled = false
+        favoriteButton.isEnabled = false
+        topCard.isUserInteractionEnabled = false
+
+        let destinationX = direction > 0
+            ? view.bounds.width + topCard.bounds.width
+            : -view.bounds.width - topCard.bounds.width
         UIView.animate(withDuration: 0.24, animations: {
-            topCard.center = CGPoint(x: destinationX, y: topCard.center.y)
-            topCard.transform = CGAffineTransform(rotationAngle: direction * 0.12)
+            topCard.transform = CGAffineTransform(translationX: destinationX, y: 0)
+                .rotated(by: direction > 0 ? 0.12 : -0.12)
         }, completion: { [weak self] _ in
             guard let self else { return }
-            topCard.removeFromSuperview()
-            self.deckCards.removeLast()
-            self.refreshDeck()
+            self.currentFactIndex += 1
+            self.isTransitioning = false
+            self.syncFavoriteStateFromDB()
+            self.rebuildDeck()
         })
+        return true
+    }
+
+    // 2. เช็กสถานะหัวใจของใบปัจจุบันจาก LKFU.db
+    private func syncFavoriteStateFromDB() {
+        guard currentFactIndex < facts.count, !facts[currentFactIndex].isEndCard else { return }
+        let rowID = facts[currentFactIndex].rowID
+        isFavorite = AppDatabase.shared.isFavourite(factRowID: rowID)
+        showCurrentFavoriteState()
     }
 
     private func showCurrentFavoriteState() {
@@ -247,11 +283,15 @@ final class CategoryFactsViewController: UIViewController {
     }
 
     @objc private func showNextFact() {
-        advanceCard(direction: 1)
+        advanceCard(direction: -1)
     }
 
+    // 3. บันทึกหรือลบออกจากตาราง Favourites ทันทีเมื่อกดปุ่มหัวใจ
     @objc private func toggleFavorite() {
-        isFavorite.toggle()
+        guard currentFactIndex < facts.count, !facts[currentFactIndex].isEndCard else { return }
+        let current = facts[currentFactIndex]
+        let item = FactItem(rowID: current.rowID, categoryTable: current.categoryTable, heading: current.title, subtext: current.detail)
+        isFavorite = AppDatabase.shared.toggleFavourite(fact: item)
         showCurrentFavoriteState()
     }
 
@@ -261,17 +301,21 @@ final class CategoryFactsViewController: UIViewController {
 
         switch gesture.state {
         case .began:
-            panStartCenter = card.center
+            break
         case .changed:
-            card.center = CGPoint(x: panStartCenter.x + translation.x, y: panStartCenter.y + translation.y * 0.25)
             let rotation = min(max(translation.x / 1000, -0.18), 0.18)
-            card.transform = CGAffineTransform(rotationAngle: rotation)
+            card.transform = CGAffineTransform(translationX: translation.x, y: translation.y * 0.25)
+                .rotated(by: rotation)
         case .ended, .cancelled:
             if abs(translation.x) > 100 {
-                advanceCard(direction: translation.x)
+                let didAdvance = advanceCard(direction: translation.x)
+                if !didAdvance {
+                    UIView.animate(withDuration: 0.2) {
+                        card.transform = .identity
+                    }
+                }
             } else {
                 UIView.animate(withDuration: 0.2) {
-                    card.center = self.panStartCenter
                     card.transform = .identity
                 }
             }

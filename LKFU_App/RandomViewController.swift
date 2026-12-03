@@ -19,19 +19,17 @@ class RandomViewController: UIViewController {
         "card-front-07"
     ]
 
-    private let sampleFacts: [(title: String, detail: String)] = [
-        ("รู้หรือไม่?", "นากทะเลจะจับมือกันเวลานอน เพื่อไม่ให้ลอยแยกออกจากกันตามกระแสน้ำ"),
-        ("เกร็ดอวกาศ", "1 วันบนดาวศุกร์ ยาวนานกว่า 1 ปีบนดาวศุกร์เสียอีก"),
-        ("จิตวิทยาใกล้ตัว", "การเคี้ยวหมากฝรั่งขณะอ่านหนังสือ ช่วยกระตุ้นสมาธิและความจำระยะสั้นได้ดีขึ้น"),
-        ("เรื่องน่ารู้ของสัตว์", "หัวใจของกุ้งอยู่ที่บริเวณส่วนหัวของมัน")
-    ]
+    private var allDatabaseFacts: [FactItem] = []
+    private var currentRandomFact: FactItem?
 
     private let resultTitleLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont(name: "Poppins-Bold", size: 16)
+        label.font = UIFont(name: "Poppins-Bold", size: 13) ?? .boldSystemFont(ofSize: 13)
         label.textColor = .black
         label.textAlignment = .center
-        label.numberOfLines = 2
+        label.numberOfLines = 3
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.8
         label.isHidden = true
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -39,10 +37,12 @@ class RandomViewController: UIViewController {
 
     private let resultDetailLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont(name: "Poppins-Regular", size: 16)
+        label.font = UIFont(name: "Poppins-Regular", size: 11.5) ?? .systemFont(ofSize: 11.5)
         label.textColor = .black
         label.textAlignment = .center
         label.numberOfLines = 0
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.75
         label.isHidden = true
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -51,15 +51,30 @@ class RandomViewController: UIViewController {
     private let hintLabel: UILabel = {
         let label = UILabel()
         label.text = "แตะที่ไพ่เพื่อสุ่มเกร็ดความรู้"
-        label.font = UIFont(name: "Poppins-Regular", size: 16)
+        label.font = UIFont(name: "Poppins-Regular", size: 15) ?? .systemFont(ofSize: 15)
         label.textColor = .systemGray
         label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
 
+    private lazy var favoriteButton: UIButton = {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.image = UIImage(systemName: "heart")
+        configuration.cornerStyle = .capsule
+        let button = UIButton(configuration: configuration)
+        button.tintColor = .systemPink
+        button.isHidden = true // ซ่อนไว้ก่อนจนกว่าจะสุ่มไพ่ใบแรกออก
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(toggleFavorite), for: .touchUpInside)
+        return button
+    }()
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        // โหลดข้อมูลจริงทั้ง 30 ข้อจาก LKFU.db
+        allDatabaseFacts = AppDatabase.shared.fetchAllFactsFromAllCategories()
+
         setupOverlayUI()
 
         cardImageView.image = UIImage(named: "card-back-04")
@@ -69,22 +84,36 @@ class RandomViewController: UIViewController {
         cardImageView.addGestureRecognizer(tapGesture)
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // อัปเดตสถานะหัวใจเผื่อไปกดลบในหน้า Favourite แล้วย้อนกลับมา
+        updateFavoriteButtonUI()
+    }
+
     private func setupOverlayUI() {
         cardImageView.addSubview(resultTitleLabel)
         cardImageView.addSubview(resultDetailLabel)
         view.addSubview(hintLabel)
+        view.addSubview(favoriteButton)
 
         NSLayoutConstraint.activate([
-            resultTitleLabel.topAnchor.constraint(equalTo: cardImageView.topAnchor, constant: 160),
-            resultTitleLabel.leadingAnchor.constraint(equalTo: cardImageView.leadingAnchor, constant: 80),
-            resultTitleLabel.trailingAnchor.constraint(equalTo: cardImageView.trailingAnchor, constant: -80),
+            // จัดระยะขอบให้อยู่ในกรอบสีขาวด้านในของไพ่พอดี ไม่ทะลุขอบ
+            resultTitleLabel.topAnchor.constraint(equalTo: cardImageView.topAnchor, constant: 105),
+            resultTitleLabel.leadingAnchor.constraint(equalTo: cardImageView.leadingAnchor, constant: 82),
+            resultTitleLabel.trailingAnchor.constraint(equalTo: cardImageView.trailingAnchor, constant: -82),
 
-            resultDetailLabel.topAnchor.constraint(equalTo: resultTitleLabel.bottomAnchor, constant: 20),
-            resultDetailLabel.leadingAnchor.constraint(equalTo: cardImageView.leadingAnchor, constant: 90),
-            resultDetailLabel.trailingAnchor.constraint(equalTo: cardImageView.trailingAnchor, constant: -90),
+            resultDetailLabel.topAnchor.constraint(equalTo: resultTitleLabel.bottomAnchor, constant: 10),
+            resultDetailLabel.leadingAnchor.constraint(equalTo: cardImageView.leadingAnchor, constant: 82),
+            resultDetailLabel.trailingAnchor.constraint(equalTo: cardImageView.trailingAnchor, constant: -82),
+            resultDetailLabel.bottomAnchor.constraint(lessThanOrEqualTo: cardImageView.bottomAnchor, constant: -95),
 
-            hintLabel.topAnchor.constraint(equalTo: cardImageView.bottomAnchor, constant: 20),
-            hintLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+            hintLabel.topAnchor.constraint(equalTo: cardImageView.bottomAnchor, constant: 16),
+            hintLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+
+            favoriteButton.topAnchor.constraint(equalTo: hintLabel.bottomAnchor, constant: 12),
+            favoriteButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            favoriteButton.widthAnchor.constraint(equalToConstant: 50),
+            favoriteButton.heightAnchor.constraint(equalToConstant: 50)
         ])
     }
 
@@ -92,6 +121,7 @@ class RandomViewController: UIViewController {
         cardImageView.isUserInteractionEnabled = false
         resultTitleLabel.isHidden = true
         resultDetailLabel.isHidden = true
+        favoriteButton.isHidden = true
         hintLabel.text = "กำลังสุ่ม..."
 
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -113,9 +143,14 @@ class RandomViewController: UIViewController {
 
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
 
-            if let randomItem = self.sampleFacts.randomElement() {
-                self.resultTitleLabel.text = randomItem.title
-                self.resultDetailLabel.text = randomItem.detail
+            // สุ่มไม่ให้ซ้ำกับใบเดิมที่เพิ่งเปิดไป
+            let candidates = self.allDatabaseFacts.filter { $0.rowID != self.currentRandomFact?.rowID }
+            if let randomItem = (candidates.isEmpty ? self.allDatabaseFacts : candidates).randomElement() {
+                self.currentRandomFact = randomItem
+                self.resultTitleLabel.text = randomItem.heading
+                self.resultDetailLabel.text = randomItem.subtext
+                self.updateFavoriteButtonUI()
+                self.favoriteButton.isHidden = false
             }
 
             self.resultTitleLabel.isHidden = false
@@ -123,5 +158,20 @@ class RandomViewController: UIViewController {
             self.hintLabel.text = "แตะที่ไพ่เพื่อสุ่มต่อ"
             self.cardImageView.isUserInteractionEnabled = true
         }
+    }
+
+    private func updateFavoriteButtonUI() {
+        guard let fact = currentRandomFact else { return }
+        let isLiked = AppDatabase.shared.isFavourite(factRowID: fact.rowID)
+        var config = favoriteButton.configuration
+        config?.image = UIImage(systemName: isLiked ? "heart.fill" : "heart")
+        favoriteButton.configuration = config
+        favoriteButton.tintColor = isLiked ? .systemRed : .systemPink
+    }
+
+    @objc private func toggleFavorite() {
+        guard let fact = currentRandomFact else { return }
+        AppDatabase.shared.toggleFavourite(fact: fact)
+        updateFavoriteButtonUI()
     }
 }

@@ -10,7 +10,33 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/stephencelis/SQLite.swift.git",
+      "version": {
+        "up-to-next-major-version": "0.17.0",
+      },
+    },
+  ],
   "files": [
+    { "path": "LoginViewController.swift", "target-membership": [ "LKFU_App/compile-sources" ] },
+    { "path": "LKFU.db", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "banner.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "icon-bg.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "LKFU-banner.jpg", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Learning-illustration.jpg", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "apple-logo.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Facebook_Logo_(2019).png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "google-logo.jpg", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "apple-logo 2.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Facebook_Logo_(2019) 2.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "google-logo 2.jpg", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "calendar .png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Poppins-Bold.ttf", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Poppins-Light.ttf", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Poppins-Regular.ttf", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "LKFU-LOGO.png", "target-membership": [ "LKFU_App/resources" ] },
     {
       "kind": "folder",
       "path": "LKFU_App",
@@ -28,6 +54,7 @@
     },
     { "kind": "folder", "path": "LKFU_AppTests", "target-membership": [ "LKFU_AppTests" ] },
     { "kind": "folder", "path": "LKFU_AppUITests", "target-membership": [ "LKFU_AppUITests" ] },
+    { "kind": "group", "name": "Frameworks" },
     {
       "kind": "group",
       "name": "Products",
@@ -48,6 +75,13 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "SQLite.swift",
+          "product-name": "SQLite",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

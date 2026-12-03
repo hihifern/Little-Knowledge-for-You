@@ -4,16 +4,14 @@ class CategoryTopicViewController: UIViewController {
     @IBOutlet weak var topicImageView: UIImageView!
     @IBOutlet weak var topicNameLabel: UILabel!
 
-    var topicName: String { "" }
-    var topicSymbolName: String { "" }
+    var topicName = ""
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        topicImageView.image = UIImage(systemName: topicSymbolName)
-        topicImageView.tintColor = .label
-        topicImageView.contentMode = .scaleAspectFit
-        topicImageView.accessibilityLabel = topicName
+        topicImageView.isHidden = true
+        navigationItem.hidesBackButton = true
+        navigationController?.setNavigationBarHidden(true, animated: false)
 
         topicNameLabel.text = topicName
         topicNameLabel.font = .preferredFont(forTextStyle: .largeTitle)

@@ -10,6 +10,12 @@ class HomeViewControlle: UIViewController {
         6: ("Weird Facts", "sparkles")
     ]
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationItem.backButtonTitle = "Back"
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
@@ -21,7 +27,7 @@ class HomeViewControlle: UIViewController {
         scrollView.clipsToBounds = true
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.isScrollEnabled = true
-        scrollView.frame = CGRect(x: 15, y: 180, width: view.bounds.width - 30, height: 56)
+        scrollView.frame = CGRect(x: 15, y: 400, width: view.bounds.width - 30, height: 106)
 
         stackView.isHidden = false
         stackView.alpha = 1
@@ -39,26 +45,28 @@ class HomeViewControlle: UIViewController {
             }
 
             arrangedView.isHidden = false
-            let font = UIFont.systemFont(ofSize: 13, weight: .medium)
+            let font = UIFont.systemFont(ofSize: 14, weight: .medium)
             let titleWidth = (category.name as NSString).size(withAttributes: [.font: font]).width
-            let buttonWidth = ceil(titleWidth + 20 + 8 + 24)
+            let buttonWidth = ceil(max(98, titleWidth + 28))
 
             var configuration = UIButton.Configuration.tinted()
             configuration.title = category.name
             configuration.image = UIImage(systemName: category.icon)
-            configuration.imagePlacement = .leading
-            configuration.imagePadding = 8
-            configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
+            configuration.imagePlacement = .top
+            configuration.imagePadding = 12
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
                 outgoing.font = font
                 return outgoing
             }
             configuration.baseForegroundColor = .label
-            configuration.baseBackgroundColor = .secondarySystemBackground
+            configuration.baseBackgroundColor = .systemGray6
             button.configuration = configuration
             button.tintColor = .label
-            button.layer.cornerRadius = 14
+            button.layer.cornerRadius = 16
+            button.layer.borderWidth = 1
+            button.layer.borderColor = UIColor.systemGray5.cgColor
             button.clipsToBounds = true
             button.titleLabel?.numberOfLines = 1
             button.titleLabel?.lineBreakMode = .byClipping
@@ -75,9 +83,9 @@ class HomeViewControlle: UIViewController {
 
             let heightConstraint = button.constraints.first { $0.identifier == "categoryButtonHeight" }
             if let heightConstraint {
-                heightConstraint.constant = 44
+                heightConstraint.constant = 72
             } else {
-                let height = button.heightAnchor.constraint(equalToConstant: 44)
+                let height = button.heightAnchor.constraint(equalToConstant: 72)
                 height.identifier = "categoryButtonHeight"
                 height.isActive = true
             }
@@ -88,8 +96,8 @@ class HomeViewControlle: UIViewController {
         if stackView.arrangedSubviews.count > 1 {
             contentWidth += CGFloat(stackView.arrangedSubviews.count - 1) * stackView.spacing
         }
-        stackView.frame = CGRect(x: 0, y: 0, width: contentWidth, height: 52)
-        scrollView.contentSize = CGSize(width: contentWidth, height: 56)
+        stackView.frame = CGRect(x: 0, y: 0, width: contentWidth, height: 76)
+        scrollView.contentSize = CGSize(width: contentWidth, height: 80)
         view.bringSubviewToFront(scrollView)
         scrollView.layoutIfNeeded()
     }
@@ -106,27 +114,39 @@ class HomeViewControlle: UIViewController {
         return nil
     }
 
+    @IBAction private func getStartButtonTapped(_ sender: UIButton) {
+        guard let tabBarController else { return }
+        tabBarController.selectedIndex = 1
+    }
+
     @IBAction private func categoryButtonTapped(_ sender: UIButton) {
-        let destination: UIViewController
+        guard let category = categories[sender.tag] else { return }
 
-        switch sender.tag {
-        case 1:
-            destination = GeneralViewController()
-        case 2:
-            destination = GeographyViewController()
-        case 3:
-            destination = HistoryViewController()
-        case 4:
-            destination = LanguageViewController()
-        case 5:
-            destination = ScienceViewController()
-        case 6:
-            destination = WeirdFactsViewController()
-        default:
-            return
+        guard let intro = storyboard?.instantiateViewController(withIdentifier: "CategoryTopicViewController") as? CategoryTopicViewController,
+              let navigationController else { return }
+
+        intro.topicName = category.name
+        intro.title = category.name
+        intro.hidesBottomBarWhenPushed = true
+        navigationController.setNavigationBarHidden(true, animated: false)
+        navigationController.pushViewController(intro, animated: true)
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self, weak intro, weak navigationController] in
+            guard
+                let self,
+                let intro,
+                let navigationController,
+                navigationController.topViewController === intro,
+                let destination = self.storyboard?.instantiateViewController(withIdentifier: "CategoryFactsViewController") as? CategoryFactsViewController
+            else { return }
+
+            destination.categoryID = sender.tag
+            destination.categoryName = category.name
+            destination.title = category.name
+
+            let homeViewController = navigationController.viewControllers.first ?? self
+            navigationController.setNavigationBarHidden(false, animated: true)
+            navigationController.setViewControllers([homeViewController, destination], animated: true)
         }
-
-        destination.title = categories[sender.tag]?.name
-        navigationController?.pushViewController(destination, animated: true)
     }
 }
