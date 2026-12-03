@@ -1,0 +1,132 @@
+import UIKit
+
+class HomeViewControlle: UIViewController {
+    private let categories: [Int: (name: String, icon: String)] = [
+        1: ("General", "square.grid.2x2"),
+        2: ("Geography", "globe.americas"),
+        3: ("History", "book.closed"),
+        4: ("Language", "character.book.closed"),
+        5: ("Science", "atom"),
+        6: ("Weird Facts", "sparkles")
+    ]
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        guard let scrollView = findScrollView(in: view),
+              let stackView = scrollView.subviews.compactMap({ $0 as? UIStackView }).first else { return }
+
+        scrollView.isHidden = false
+        scrollView.alpha = 1
+        scrollView.clipsToBounds = true
+        scrollView.showsHorizontalScrollIndicator = false
+        scrollView.isScrollEnabled = true
+        scrollView.frame = CGRect(x: 15, y: 180, width: view.bounds.width - 30, height: 56)
+
+        stackView.isHidden = false
+        stackView.alpha = 1
+        stackView.axis = .horizontal
+        stackView.alignment = .center
+        stackView.distribution = .fill
+        stackView.spacing = 10
+
+        var contentWidth: CGFloat = 0
+        for arrangedView in stackView.arrangedSubviews {
+            guard let button = arrangedView as? UIButton,
+                  let category = categories[button.tag] else {
+                arrangedView.isHidden = true
+                continue
+            }
+
+            arrangedView.isHidden = false
+            let font = UIFont.systemFont(ofSize: 13, weight: .medium)
+            let titleWidth = (category.name as NSString).size(withAttributes: [.font: font]).width
+            let buttonWidth = ceil(titleWidth + 20 + 8 + 24)
+
+            var configuration = UIButton.Configuration.tinted()
+            configuration.title = category.name
+            configuration.image = UIImage(systemName: category.icon)
+            configuration.imagePlacement = .leading
+            configuration.imagePadding = 8
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = incoming
+                outgoing.font = font
+                return outgoing
+            }
+            configuration.baseForegroundColor = .label
+            configuration.baseBackgroundColor = .secondarySystemBackground
+            button.configuration = configuration
+            button.tintColor = .label
+            button.layer.cornerRadius = 14
+            button.clipsToBounds = true
+            button.titleLabel?.numberOfLines = 1
+            button.titleLabel?.lineBreakMode = .byClipping
+            button.translatesAutoresizingMaskIntoConstraints = false
+
+            let widthConstraint = button.constraints.first { $0.identifier == "categoryButtonWidth" }
+            if let widthConstraint {
+                widthConstraint.constant = buttonWidth
+            } else {
+                let width = button.widthAnchor.constraint(equalToConstant: buttonWidth)
+                width.identifier = "categoryButtonWidth"
+                width.isActive = true
+            }
+
+            let heightConstraint = button.constraints.first { $0.identifier == "categoryButtonHeight" }
+            if let heightConstraint {
+                heightConstraint.constant = 44
+            } else {
+                let height = button.heightAnchor.constraint(equalToConstant: 44)
+                height.identifier = "categoryButtonHeight"
+                height.isActive = true
+            }
+
+            contentWidth += buttonWidth
+        }
+
+        if stackView.arrangedSubviews.count > 1 {
+            contentWidth += CGFloat(stackView.arrangedSubviews.count - 1) * stackView.spacing
+        }
+        stackView.frame = CGRect(x: 0, y: 0, width: contentWidth, height: 52)
+        scrollView.contentSize = CGSize(width: contentWidth, height: 56)
+        view.bringSubviewToFront(scrollView)
+        scrollView.layoutIfNeeded()
+    }
+
+    private func findScrollView(in parent: UIView) -> UIScrollView? {
+        for subview in parent.subviews {
+            if let scrollView = subview as? UIScrollView {
+                return scrollView
+            }
+            if let scrollView = findScrollView(in: subview) {
+                return scrollView
+            }
+        }
+        return nil
+    }
+
+    @IBAction private func categoryButtonTapped(_ sender: UIButton) {
+        let destination: UIViewController
+
+        switch sender.tag {
+        case 1:
+            destination = GeneralViewController()
+        case 2:
+            destination = GeographyViewController()
+        case 3:
+            destination = HistoryViewController()
+        case 4:
+            destination = LanguageViewController()
+        case 5:
+            destination = ScienceViewController()
+        case 6:
+            destination = WeirdFactsViewController()
+        default:
+            return
+        }
+
+        destination.title = categories[sender.tag]?.name
+        navigationController?.pushViewController(destination, animated: true)
+    }
+}
