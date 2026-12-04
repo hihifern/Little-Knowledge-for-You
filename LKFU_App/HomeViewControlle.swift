@@ -15,6 +15,11 @@ class HomeViewControlle: UIViewController {
         navigationItem.backButtonTitle = "Back"
         navigationController?.setNavigationBarHidden(true, animated: animated)
     }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        AppDatabase.shared.checkAndUnlockAchievement(title: "First Step", on: self)
+    }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()

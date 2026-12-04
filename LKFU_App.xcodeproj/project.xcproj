@@ -20,6 +20,9 @@
     },
   ],
   "files": [
+    { "path": "Component 9.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Component 10.png", "target-membership": [ "LKFU_App/resources" ] },
+    { "path": "Component 8.png", "target-membership": [ "LKFU_App/resources" ] },
     { "path": "LoginViewController.swift", "target-membership": [ "LKFU_App/compile-sources" ] },
     { "path": "LKFU.db", "target-membership": [ "LKFU_App/resources" ] },
     { "path": "banner.png", "target-membership": [ "LKFU_App/resources" ] },
@@ -88,6 +91,7 @@
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "Y4JN3XW52C",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "LKFU_App/Info.plist",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",

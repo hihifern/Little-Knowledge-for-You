@@ -51,11 +51,11 @@ class CategoryCollectionViewCell: UICollectionViewCell {
     }
 }
 
-class CategoryViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
+class CategoryViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout, UISearchBarDelegate {
     
     @IBOutlet weak var collectionView: UICollectionView!
     
-    var categories: [CategoryItem] = [
+    private let allCategories: [CategoryItem] = [
         CategoryItem(id: 1, name: "General", iconName: "square.grid.2x2"),
         CategoryItem(id: 2, name: "Geography", iconName: "globe.americas"),
         CategoryItem(id: 3, name: "History", iconName: "book.closed"),
@@ -64,12 +64,43 @@ class CategoryViewController: UIViewController, UICollectionViewDataSource, UICo
         CategoryItem(id: 6, name: "Weird Facts", iconName: "sparkles")
     ]
     
+    private var categories: [CategoryItem] = []
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        categories = allCategories
         collectionView.dataSource = self
         collectionView.delegate = self
+        
+        // ค้นหา UISearchBar บนหน้าจอให้อัตโนมัติเพื่อให้พิมพ์ค้นหาหมวดหมู่ได้ด้วย
+        if let searchBar = view.subviews.first(where: { $0 is UISearchBar }) as? UISearchBar {
+            searchBar.delegate = self
+            searchBar.placeholder = "Search category..."
+        }
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationItem.backButtonTitle = "Back"
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+    }
+    
+    // MARK: - UISearchBarDelegate
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        let keyword = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if keyword.isEmpty {
+            categories = allCategories
+        } else {
+            categories = allCategories.filter { $0.name.localizedCaseInsensitiveContains(keyword) }
+        }
+        collectionView.reloadData()
+    }
+    
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
+    }
+    
+    // MARK: - UICollectionViewDataSource
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return categories.count
     }
@@ -85,6 +116,7 @@ class CategoryViewController: UIViewController, UICollectionViewDataSource, UICo
         return cell
     }
     
+    // MARK: - UICollectionViewDelegateFlowLayout
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         let spacing: CGFloat = 16
         let totalSpacing = spacing * 3
@@ -104,8 +136,27 @@ class CategoryViewController: UIViewController, UICollectionViewDataSource, UICo
         return 16
     }
     
+    // MARK: - กดเลือกหมวดหมู่แล้วเปิดไปหน้า CategoryFactsViewController
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        view.endEditing(true)
         let selected = categories[indexPath.item]
-        print("กดเลือกหมวดหมู่: \(selected.name)")
+        
+        guard let destination = storyboard?.instantiateViewController(withIdentifier: "CategoryFactsViewController") as? CategoryFactsViewController else {
+            print("ไม่พบ Storyboard ID: CategoryFactsViewController")
+            return
+        }
+        
+        destination.categoryID = selected.id
+        destination.categoryName = selected.name
+        destination.title = selected.name
+        destination.hidesBottomBarWhenPushed = true
+        
+        if let nav = navigationController {
+            nav.setNavigationBarHidden(false, animated: true)
+            nav.pushViewController(destination, animated: true)
+        } else {
+            destination.modalPresentationStyle = .fullScreen
+            present(destination, animated: true)
+        }
     }
 }

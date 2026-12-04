@@ -157,6 +157,9 @@ class RandomViewController: UIViewController {
             self.resultDetailLabel.isHidden = false
             self.hintLabel.text = "แตะที่ไพ่เพื่อสุ่มต่อ"
             self.cardImageView.isUserInteractionEnabled = true
+
+            // ปลดล็อกเหรียญ Lucky Drawer พร้อมเด้ง Alert ทันทีที่เปิดไพ่ใบแรกสำเร็จ
+            AppDatabase.shared.checkAndUnlockAchievement(title: "Lucky Drawer", on: self)
         }
     }
 
@@ -171,7 +174,11 @@ class RandomViewController: UIViewController {
 
     @objc private func toggleFavorite() {
         guard let fact = currentRandomFact else { return }
-        AppDatabase.shared.toggleFavourite(fact: fact)
+        let isFav = AppDatabase.shared.toggleFavourite(fact: fact)
         updateFavoriteButtonUI()
+
+        if isFav && AppDatabase.shared.countFavourites() >= 3 {
+            AppDatabase.shared.checkAndUnlockAchievement(title: "Knowledge Collector", on: self)
+        }
     }
 }

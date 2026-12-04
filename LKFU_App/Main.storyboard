@@ -146,7 +146,7 @@
             </objects>
             <point key="canvasLocation" x="-52" y="-120"/>
         </scene>
-        <!--Category-->
+        <!--Category View Controller-->
         <scene sceneID="Wux-5W-vGU">
             <objects>
                 <viewController storyboardIdentifier="CategoryViewController" modalPresentationStyle="fullScreen" id="hPI-z6-M6Q" customClass="CategoryViewController" customModule="LKFU_App" customModuleProvider="target" sceneMemberID="viewController">
@@ -223,7 +223,7 @@
                         <viewLayoutGuide key="safeArea" id="3Gg-Ch-Ii3"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
-                    <tabBarItem key="tabBarItem" title="Category" image="list.bullet" catalog="system" id="2qo-Gd-Pb3"/>
+                    <navigationItem key="navigationItem" id="lbq-2d-0HC"/>
                     <splitViewMasterSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
                     <connections>
                         <outlet property="collectionView" destination="va9-wz-2Z6" id="out-category-collection"/>
@@ -231,7 +231,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="mfT-gP-5sv" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1733" y="-801"/>
+            <point key="canvasLocation" x="2652.2388059701493" y="-801.1441647597253"/>
         </scene>
         <!--     -->
         <scene sceneID="qT3-tU-SSy">
@@ -248,18 +248,6 @@
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="gEn-Uk-nhN">
-                                <rect key="frame" x="226" y="690" width="75" height="41"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="gray" title="Button"/>
-                            </button>
-                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="OHe-bj-YRl">
-                                <rect key="frame" x="101" y="690" width="75" height="41"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="gray" title="Button"/>
-                            </button>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VvG-zB-fNU">
                                 <rect key="frame" x="44" y="143" width="315" height="453"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -287,7 +275,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WPA-9A-R9Z">
-                                <rect key="frame" x="16" y="153" width="370" height="185"/>
+                                <rect key="frame" x="16" y="135" width="370" height="185"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <subviews>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="banner.png" translatesAutoresizingMaskIntoConstraints="NO" id="IUA-Du-72O">
@@ -313,14 +301,14 @@
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                             </view>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="category" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="home-category-heading">
-                                <rect key="frame" x="16" y="353" width="180" height="29"/>
+                                <rect key="frame" x="16" y="328" width="180" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="22"/>
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sz5-xE-iwQ">
-                                <rect key="frame" x="16" y="400" width="370" height="106"/>
+                                <rect key="frame" x="16" y="359" width="370" height="106"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <subviews>
                                     <stackView opaque="NO" contentMode="scaleToFill" fixedFrame="YES" spacing="25" translatesAutoresizingMaskIntoConstraints="NO" id="wgF-BX-zHp">
@@ -390,12 +378,24 @@
                                 <color key="tintColor" white="0.66666666669999997" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                             </imageView>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="For you" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="yT0-w6-wKK">
-                                <rect key="frame" x="16" y="514" width="180" height="29"/>
+                                <rect key="frame" x="19" y="473" width="180" height="29"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="22"/>
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="Component 10.png" translatesAutoresizingMaskIntoConstraints="NO" id="CvM-Ec-G8C">
+                                <rect key="frame" x="222" y="526" width="155" height="129"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            </imageView>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="Component 8.png" translatesAutoresizingMaskIntoConstraints="NO" id="HAA-sB-VKk">
+                                <rect key="frame" x="209" y="637" width="180" height="175"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            </imageView>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="Component 9.png" translatesAutoresizingMaskIntoConstraints="NO" id="haJ-tx-ZEH">
+                                <rect key="frame" x="16" y="473" width="200" height="393"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="gLV-Xb-4h8"/>
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -404,7 +404,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="eK5-PS-aEJ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2506" y="-1503"/>
+            <point key="canvasLocation" x="2505.9701492537311" y="-1503.4324942791761"/>
         </scene>
         <!--Category Topic View Controller-->
         <scene sceneID="category-topic-intro-scene">
@@ -511,7 +511,7 @@
                     </tabBar>
                     <connections>
                         <segue destination="home-nav" kind="relationship" relationship="viewControllers" id="tvh-da-qr7"/>
-                        <segue destination="hPI-z6-M6Q" kind="relationship" relationship="viewControllers" id="x1e-Ob-std"/>
+                        <segue destination="aLl-pU-B31" kind="relationship" relationship="viewControllers" id="x1e-Ob-std"/>
                         <segue destination="dxo-Dn-m52" kind="relationship" relationship="viewControllers" id="Zmi-Kv-sz7"/>
                         <segue destination="1Jb-gq-82O" kind="relationship" relationship="viewControllers" id="Pdv-1p-9fA"/>
                         <segue destination="gZS-H6-0lU" kind="relationship" relationship="viewControllers" id="RKK-d8-upg"/>
@@ -569,18 +569,11 @@
         <!--Account-->
         <scene sceneID="n7N-Hr-Ia5">
             <objects>
-                <viewController id="gZS-H6-0lU" sceneMemberID="viewController">
+                <viewController id="gZS-H6-0lU" customClass="AccountViewController" customModule="LKFU_App" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="OJz-1a-PWu">
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="profile" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="xA9-hC-gmY">
-                                <rect key="frame" x="16" y="81" width="57" height="26"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <fontDescription key="fontDescription" name="Poppins-Regular" family="Poppins" pointSize="18"/>
-                                <nil key="textColor"/>
-                                <nil key="highlightedColor"/>
-                            </label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="Achievement" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="6v4-d2-Kc1">
                                 <rect key="frame" x="16" y="291" width="120" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -588,20 +581,26 @@
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" image="gearshape" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="fia-fm-Bhi">
-                                <rect key="frame" x="356" y="81" width="30" height="30"/>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="username" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="LzK-6Y-Se9">
+                                <rect key="frame" x="114" y="159" width="249" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                            </imageView>
+                                <fontDescription key="fontDescription" name="Poppins-Regular" family="Poppins" pointSize="18"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="email" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="IhO-KL-gmf">
+                                <rect key="frame" x="114" y="193" width="249" height="26"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <fontDescription key="fontDescription" name="Poppins-Regular" family="Poppins" pointSize="18"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="S8m-Nb-Jxh">
-                                <rect key="frame" x="31" y="137" width="82" height="82"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                            </imageView>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="A3E-fc-Kvj">
-                                <rect key="frame" x="16" y="325" width="82" height="82"/>
+                                <rect key="frame" x="16" y="151" width="82" height="82"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                             </imageView>
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="gM8-3a-yYL">
-                                <rect key="frame" x="31" y="415" width="379" height="114"/>
+                                <rect key="frame" x="16" y="333" width="379" height="114"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <subviews>
                                     <stackView opaque="NO" contentMode="scaleToFill" fixedFrame="YES" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="CYQ-rv-GHn">
@@ -617,10 +616,16 @@
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
                     <tabBarItem key="tabBarItem" title="Account" image="person.fill" catalog="system" id="4H9-U6-yLA"/>
+                    <connections>
+                        <outlet property="achievementScrollView" destination="gM8-3a-yYL" id="wyP-oY-sy8"/>
+                        <outlet property="emailLabel" destination="IhO-KL-gmf" id="P90-Tv-YbY"/>
+                        <outlet property="profileImageView" destination="S8m-Nb-Jxh" id="6np-eB-Vm0"/>
+                        <outlet property="usernameLabel" destination="LzK-6Y-Se9" id="QlR-u3-R37"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Xo9-Rc-kuU" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="830" y="612"/>
+            <point key="canvasLocation" x="829.85074626865662" y="611.67048054919906"/>
         </scene>
         <!--Account-->
         <scene sceneID="k0V-GM-2FQ">
@@ -870,8 +875,30 @@
             </objects>
             <point key="canvasLocation" x="-922" y="-120"/>
         </scene>
+        <!--Category-->
+        <scene sceneID="ejc-9S-OjN">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="aLl-pU-B31" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="Category" image="list.bullet" catalog="system" id="2qo-Gd-Pb3"/>
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="Evm-D0-K0v">
+                        <rect key="frame" x="0.0" y="62" width="402" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="hPI-z6-M6Q" kind="relationship" relationship="rootViewController" id="JHV-pA-RUL"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="kFg-7C-OsS" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1732.8358208955224" y="-801.1441647597253"/>
+        </scene>
     </scenes>
     <resources>
+        <image name="Component 10.png" width="571" height="440"/>
+        <image name="Component 8.png" width="661" height="440"/>
+        <image name="Component 9.png" width="700" height="998"/>
         <image name="Facebook_Logo_(2019) 2.png" width="614.4000244140625" height="614.4000244140625"/>
         <image name="LKFU-LOGO.png" width="246" height="184.5"/>
         <image name="Learning-illustration.jpg" width="8000" height="5000"/>
@@ -882,7 +909,6 @@
         <image name="calendar .png" width="301.5" height="655.5"/>
         <image name="card-front-04" width="3354" height="5752"/>
         <image name="character.book.closed" catalog="system" width="111" height="128"/>
-        <image name="gearshape" catalog="system" width="128" height="128"/>
         <image name="globe.americas" catalog="system" width="128" height="128"/>
         <image name="google-logo.jpg" width="1200" height="1200"/>
         <image name="heart.fill" catalog="system" width="128" height="111"/>

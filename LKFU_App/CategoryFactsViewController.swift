@@ -1,3 +1,8 @@
+//
+//  CategoryFactsViewController.swift
+//  LKFU_App
+//
+
 import UIKit
 
 final class CategoryFactsViewController: UIViewController {
@@ -107,78 +112,77 @@ final class CategoryFactsViewController: UIViewController {
     }
 
     private func makeCard(for index: Int) -> UIView {
-            let card = UIView()
-            card.translatesAutoresizingMaskIntoConstraints = false
-            card.backgroundColor = .systemBackground
-            card.layer.cornerRadius = 22
-            card.layer.cornerCurve = .continuous
-            card.layer.borderWidth = 1
-            card.layer.borderColor = UIColor.systemGray5.cgColor
-            card.layer.shadowColor = UIColor.black.cgColor
-            card.layer.shadowOpacity = 0.12
-            card.layer.shadowRadius = 12
-            card.layer.shadowOffset = CGSize(width: 0, height: 6)
-            card.clipsToBounds = false
+        let card = UIView()
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.backgroundColor = .systemBackground
+        card.layer.cornerRadius = 22
+        card.layer.cornerCurve = .continuous
+        card.layer.borderWidth = 1
+        card.layer.borderColor = UIColor.systemGray5.cgColor
+        card.layer.shadowColor = UIColor.black.cgColor
+        card.layer.shadowOpacity = 0.12
+        card.layer.shadowRadius = 12
+        card.layer.shadowOffset = CGSize(width: 0, height: 6)
+        card.clipsToBounds = false
 
-            let imageView = UIImageView(image: UIImage(named: "card-front-04"))
-            imageView.translatesAutoresizingMaskIntoConstraints = false
-            imageView.contentMode = .scaleAspectFit
-            imageView.isUserInteractionEnabled = false
-            card.addSubview(imageView)
+        let imageView = UIImageView(image: UIImage(named: "card-front-04"))
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFit
+        imageView.isUserInteractionEnabled = false
+        card.addSubview(imageView)
 
-            let titleLabel = UILabel()
-            titleLabel.translatesAutoresizingMaskIntoConstraints = false
-            titleLabel.text = facts[index].title
-            titleLabel.font = facts[index].isEndCard
-                ? (UIFont(name: "Poppins-Bold", size: 24) ?? .boldSystemFont(ofSize: 24))
-                : (UIFont(name: "Poppins-Bold", size: 13) ?? .boldSystemFont(ofSize: 13))
-            titleLabel.textAlignment = .center
-            titleLabel.numberOfLines = 3
-            titleLabel.adjustsFontSizeToFitWidth = true
-            titleLabel.minimumScaleFactor = 0.8
-            titleLabel.isUserInteractionEnabled = false
+        let titleLabel = UILabel()
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = facts[index].title
+        titleLabel.font = facts[index].isEndCard
+            ? (UIFont(name: "Poppins-Bold", size: 24) ?? .boldSystemFont(ofSize: 24))
+            : (UIFont(name: "Poppins-Bold", size: 13) ?? .boldSystemFont(ofSize: 13))
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 3
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.8
+        titleLabel.isUserInteractionEnabled = false
 
-            let detailLabel = UILabel()
-            detailLabel.translatesAutoresizingMaskIntoConstraints = false
-            detailLabel.text = facts[index].detail
-            detailLabel.font = facts[index].isEndCard
-                ? (UIFont(name: "Poppins-Bold", size: 15) ?? .boldSystemFont(ofSize: 15))
-                : (UIFont(name: "Poppins-Regular", size: 11.5) ?? .systemFont(ofSize: 11.5))
-            detailLabel.textAlignment = .center
-            detailLabel.numberOfLines = 0
-            detailLabel.adjustsFontSizeToFitWidth = true
-            detailLabel.minimumScaleFactor = 0.75
-            detailLabel.isUserInteractionEnabled = false
+        let detailLabel = UILabel()
+        detailLabel.translatesAutoresizingMaskIntoConstraints = false
+        detailLabel.text = facts[index].detail
+        detailLabel.font = facts[index].isEndCard
+            ? (UIFont(name: "Poppins-Bold", size: 15) ?? .boldSystemFont(ofSize: 15))
+            : (UIFont(name: "Poppins-Regular", size: 11.5) ?? .systemFont(ofSize: 11.5))
+        detailLabel.textAlignment = .center
+        detailLabel.numberOfLines = 0
+        detailLabel.adjustsFontSizeToFitWidth = true
+        detailLabel.minimumScaleFactor = 0.75
+        detailLabel.isUserInteractionEnabled = false
 
-            NSLayoutConstraint.activate([
-                imageView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-                imageView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-                imageView.topAnchor.constraint(equalTo: card.topAnchor),
-                imageView.bottomAnchor.constraint(equalTo: card.bottomAnchor)
-            ])
-            setupOverlayUI(on: imageView, titleLabel: titleLabel, detailLabel: detailLabel)
+        NSLayoutConstraint.activate([
+            imageView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            imageView.topAnchor.constraint(equalTo: card.topAnchor),
+            imageView.bottomAnchor.constraint(equalTo: card.bottomAnchor)
+        ])
+        setupOverlayUI(on: imageView, titleLabel: titleLabel, detailLabel: detailLabel)
 
-            return card
-        }
+        return card
+    }
 
-        private func setupOverlayUI(on imageView: UIImageView, titleLabel: UILabel, detailLabel: UILabel) {
-            imageView.addSubview(titleLabel)
-            imageView.addSubview(detailLabel)
-            titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+    private func setupOverlayUI(on imageView: UIImageView, titleLabel: UILabel, detailLabel: UILabel) {
+        imageView.addSubview(titleLabel)
+        imageView.addSubview(detailLabel)
+        titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
 
-            NSLayoutConstraint.activate([
-                // ขยับตำแหน่งเริ่มด้านบนให้สูงขึ้น และเพิ่มระยะขอบซ้าย-ขวาเป็น 82 เพื่อให้อยู่ในกรอบสีขาวด้านในไพ่พอดี
-                titleLabel.topAnchor.constraint(equalTo: imageView.topAnchor, constant: 105),
-                titleLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 82),
-                titleLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -82),
-                
-                detailLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 10),
-                detailLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 82),
-                detailLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -82),
-                // ล็อกขอบล่างไม่ให้ข้อความยาว ๆ ทะลุกรอบล่างของไพ่
-                detailLabel.bottomAnchor.constraint(lessThanOrEqualTo: imageView.bottomAnchor, constant: -95)
-            ])
-        }
+        NSLayoutConstraint.activate([
+            titleLabel.topAnchor.constraint(equalTo: imageView.topAnchor, constant: 105),
+            titleLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 82),
+            titleLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -82),
+            
+            detailLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 10),
+            detailLabel.leadingAnchor.constraint(equalTo: imageView.leadingAnchor, constant: 82),
+            detailLabel.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -82),
+            detailLabel.bottomAnchor.constraint(lessThanOrEqualTo: imageView.bottomAnchor, constant: -95)
+        ])
+    }
+
     private func setupButtons() {
         let buttonStack = UIStackView(arrangedSubviews: [favoriteButton, nextButton])
         buttonStack.axis = .horizontal
@@ -235,6 +239,11 @@ final class CategoryFactsViewController: UIViewController {
         favoriteButton.isHidden = reachedEnd
         nextButton.isEnabled = !reachedEnd
         favoriteButton.isEnabled = !reachedEnd
+
+        // ปลดล็อกเหรียญ Category Master เมื่อดูครบทุกข้อในหมวดหมู่
+        if reachedEnd {
+            AppDatabase.shared.checkAndUnlockAchievement(title: "Category Master", on: self)
+        }
     }
 
     @discardableResult
@@ -293,6 +302,11 @@ final class CategoryFactsViewController: UIViewController {
         let item = FactItem(rowID: current.rowID, categoryTable: current.categoryTable, heading: current.title, subtext: current.detail)
         isFavorite = AppDatabase.shared.toggleFavourite(fact: item)
         showCurrentFavoriteState()
+
+        // ปลดล็อกเหรียญ Knowledge Collector เมื่อกดหัวใจครบ 3 ข้อขึ้นไป
+        if isFavorite && AppDatabase.shared.countFavourites() >= 3 {
+            AppDatabase.shared.checkAndUnlockAchievement(title: "Knowledge Collector", on: self)
+        }
     }
 
     @objc private func handleCardPan(_ gesture: UIPanGestureRecognizer) {
