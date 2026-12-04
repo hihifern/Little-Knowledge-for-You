@@ -19,6 +19,7 @@ class RandomViewController: UIViewController {
         "card-front-07"
     ]
 
+    // สร้าง array เก็บเกร็ดความรู้แล้วเอามาสุ่ม
     private var allDatabaseFacts: [FactItem] = []
     private var currentRandomFact: FactItem?
 
@@ -145,6 +146,8 @@ class RandomViewController: UIViewController {
 
             // สุ่มไม่ให้ซ้ำกับใบเดิมที่เพิ่งเปิดไป
             let candidates = self.allDatabaseFacts.filter { $0.rowID != self.currentRandomFact?.rowID }
+            
+            // เป็นฟังก์ชันมาตรฐานของ Swift ที่สุ่มหยิบเกร็ดความรู้จาก Array ที่เหลือขึ้นมา 1 ข้อเพื่อแสดงผลบนไพ่
             if let randomItem = (candidates.isEmpty ? self.allDatabaseFacts : candidates).randomElement() {
                 self.currentRandomFact = randomItem
                 self.resultTitleLabel.text = randomItem.heading

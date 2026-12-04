@@ -10,7 +10,6 @@ import SQLite
 
 class LoginViewController: UIViewController {
 
-    // เชื่อม Outlet จากช่องกรอก Email และ Password ในหน้า Login ของ Storyboard
     @IBOutlet weak var textEmail: UITextField!
     @IBOutlet weak var textPassword: UITextField!
 

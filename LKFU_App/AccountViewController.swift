@@ -59,6 +59,7 @@ final class AccountViewController: UIViewController {
         }
     }
     
+    // checkAndUnlockAchievement
     private func loadUserAndAchievements() {
         let savedUser = UserDefaults.standard.dictionary(forKey: "currentUser")
         let userID = (savedUser?["user_id"] as? Int64) ?? Int64(savedUser?["user_id"] as? Int ?? 1)

@@ -205,10 +205,11 @@ final class CategoryFactsViewController: UIViewController {
         ])
     }
 
-    private func rebuildDeck() {
+    private func rebuildDeck() { //จัดเรียงสำรับการ์ดซ้อนกัน 3 ใบ
         deckCards.forEach { $0.removeFromSuperview() }
         deckCards.removeAll()
 
+        // การ์ด 3 ใบเหมือนให้ซ้อนกัน
         let lastIndex = min(currentFactIndex + 2, facts.count - 1)
         guard currentFactIndex <= lastIndex else { return }
 
@@ -222,12 +223,13 @@ final class CategoryFactsViewController: UIViewController {
                 card.centerYAnchor.constraint(equalTo: deckView.centerYAnchor)
             ])
 
+            // ย่อขนาดและขยับลงล่างให้ดูซ้อนกันเป็นชั้น
             let depth = index - currentFactIndex
             let scale = 1 - CGFloat(depth) * 0.045
             card.transform = CGAffineTransform(translationX: 0, y: CGFloat(depth) * 12)
                 .scaledBy(x: scale, y: scale)
 
-            if index == currentFactIndex {
+            if index == currentFactIndex { // เปิดให้ลากนิ้วได้เฉพาะการ์ดใบบนสุด
                 card.isUserInteractionEnabled = true
                 card.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(handleCardPan(_:))))
             }
@@ -309,6 +311,7 @@ final class CategoryFactsViewController: UIViewController {
         }
     }
 
+    // ตรวจจับการลากนิ้ว
     @objc private func handleCardPan(_ gesture: UIPanGestureRecognizer) {
         guard let card = gesture.view else { return }
         let translation = gesture.translation(in: view)
@@ -321,7 +324,7 @@ final class CategoryFactsViewController: UIViewController {
             card.transform = CGAffineTransform(translationX: translation.x, y: translation.y * 0.25)
                 .rotated(by: rotation)
         case .ended, .cancelled:
-            if abs(translation.x) > 100 {
+            if abs(translation.x) > 100 { // ลากเกิน 100px จะถือว่าปัดออก
                 let didAdvance = advanceCard(direction: translation.x)
                 if !didAdvance {
                     UIView.animate(withDuration: 0.2) {

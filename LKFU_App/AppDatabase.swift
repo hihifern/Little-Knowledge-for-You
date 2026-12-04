@@ -57,7 +57,7 @@ struct AchievementItem {
     let isUnlocked: Bool
 }
 
-// MARK: - Database Queries
+// achievement
 extension AppDatabase {
     
     func checkAndUnlockAchievement(title: String, on viewController: UIViewController) {
@@ -82,7 +82,7 @@ extension AppDatabase {
                         message: "คุณได้รับเหรียญ \"\(title)\"\nตรวจสอบได้ที่หน้า Account",
                         preferredStyle: .alert
                     )
-                    alert.addAction(UIAlertAction(title: "ตลก", style: .default))
+                    alert.addAction(UIAlertAction(title: "ตกลง", style: .default))
                     viewController.present(alert, animated: true)
                 }
             }

@@ -87,10 +87,10 @@ class CategoryViewController: UIViewController, UICollectionViewDataSource, UICo
     
     // MARK: - UISearchBarDelegate
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-        let keyword = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let keyword = searchText.trimmingCharacters(in: .whitespacesAndNewlines) //ข้อความที่ตัดช่องว่างหัว-ท้าย
         if keyword.isEmpty {
             categories = allCategories
-        } else {
+        } else { // ไม่สนตัวพิมพ์เล็กหรือพิมพ์ใหญ่
             categories = allCategories.filter { $0.name.localizedCaseInsensitiveContains(keyword) }
         }
         collectionView.reloadData()
