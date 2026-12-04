@@ -158,8 +158,8 @@ class RandomViewController: UIViewController {
             self.hintLabel.text = "แตะที่ไพ่เพื่อสุ่มต่อ"
             self.cardImageView.isUserInteractionEnabled = true
 
-            // ปลดล็อกเหรียญ Lucky Drawer พร้อมเด้ง Alert ทันทีที่เปิดไพ่ใบแรกสำเร็จ
-            AppDatabase.shared.checkAndUnlockAchievement(title: "Lucky Drawer", on: self)
+            // ปลดล็อกเหรียญ Random Explorer พร้อมเด้ง Alert ทันทีที่เปิดไพ่ใบแรกสำเร็จ
+            AppDatabase.shared.checkAndUnlockAchievement(title: "Random Explorer", on: self)
         }
     }
 
